@@ -5,6 +5,7 @@
  */
 
 // Use Cases
+export { ArchiveHabitUseCase } from '@/application/use-cases/ArchiveHabitUseCase';
 export { CompleteHabitUseCase } from '@/application/use-cases/CompleteHabitUseCase';
 export { CreateHabitUseCase } from '@/application/use-cases/CreateHabitUseCase';
 export type { IIdGenerator } from '@/application/use-cases/CreateHabitUseCase';
@@ -15,11 +16,13 @@ export { UpdateHabitUseCase } from '@/application/use-cases/UpdateHabitUseCase';
 
 // DTOs
 export type {
+  ArchiveHabitInputDTO,
   CompleteHabitInputDTO,
   CreateHabitInputDTO,
   DeleteHabitInputDTO,
   GetHabitInputDTO,
   HabitDTO,
+  ListHabitsInputDTO,
   UpdateHabitInputDTO,
 } from '@/application/dtos/HabitDTO';
 

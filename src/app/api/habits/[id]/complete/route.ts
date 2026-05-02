@@ -6,6 +6,8 @@
  * Marks a habit as completed for the given (or current) date,
  * recalculates the streak, and returns the updated Habit DTO.
  *
+ * Requires userId in the request body to enforce ownership.
+ *
  * Imports: application (use cases, DTOs), interfaces helpers, infrastructure container.
  */
 
@@ -21,22 +23,25 @@ interface RouteContext {
 
 export async function POST(request: NextRequest, { params }: RouteContext): Promise<Response> {
   try {
-    let date: string | undefined;
+    const body: unknown = await request.json();
 
-    // Body is optional — an empty body means "complete today".
-    const text = await request.text();
-    if (text) {
-      const body: unknown = JSON.parse(text);
-      if (body && typeof body === 'object') {
-        const { date: rawDate } = body as Record<string, unknown>;
-        if (typeof rawDate === 'string') {
-          date = rawDate;
-        }
-      }
+    if (!body || typeof body !== 'object') {
+      return Response.json({ success: false, error: 'Invalid request body.' }, { status: 400 });
     }
 
+    const { userId, date: rawDate } = body as Record<string, unknown>;
+
+    if (typeof userId !== 'string' || userId.trim() === '') {
+      return Response.json(
+        { success: false, error: '`userId` is required and must be a non-empty string.' },
+        { status: 400 },
+      );
+    }
+
+    const date = typeof rawDate === 'string' ? rawDate : undefined;
+
     const useCase = makeCompleteHabitUseCase();
-    const habit = await useCase.execute({ id: params.id, date });
+    const habit = await useCase.execute({ id: params.id, userId: userId.trim(), date });
     return ok(habit);
   } catch (error) {
     return handleError(error);

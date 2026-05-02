@@ -1,17 +1,19 @@
 /**
  * APPLICATION LAYER — Use Case
  *
- * GetHabitByIdUseCase fetches a single Habit by its id.
- * Throws NotFoundException when the id doesn't match any persisted Habit.
+ * GetHabitByIdUseCase fetches a single Habit by its id, scoped to the user.
+ * Throws HabitNotFoundException when the id doesn't match any persisted Habit
+ * belonging to the requesting user.
  *
- * Imports: domain (HabitId, repository interface), application (DTO, mapper, exceptions).
+ * Imports: domain (HabitId, HabitNotFoundException, repository interface),
+ *          application (DTO, mapper).
  */
 
 import { HabitId } from '@/domain/value-objects/HabitId';
+import { HabitNotFoundException } from '@/domain/exceptions/HabitNotFoundException';
 import type { IHabitRepository } from '@/domain/repositories/IHabitRepository';
 
 import type { GetHabitInputDTO, HabitDTO } from '@/application/dtos/HabitDTO';
-import { NotFoundException } from '@/application/exceptions/ApplicationException';
 import { HabitMapper } from '@/application/mappers/HabitMapper';
 
 export class GetHabitByIdUseCase {
@@ -19,10 +21,10 @@ export class GetHabitByIdUseCase {
 
   async execute(dto: GetHabitInputDTO): Promise<HabitDTO> {
     const habitId = HabitId.of(dto.id);
-    const habit = await this.habitRepository.findById(habitId);
+    const habit = await this.habitRepository.findById(habitId, dto.userId);
 
     if (!habit) {
-      throw new NotFoundException('Habit', dto.id);
+      throw new HabitNotFoundException(dto.id, dto.userId);
     }
 
     return HabitMapper.toDTO(habit);

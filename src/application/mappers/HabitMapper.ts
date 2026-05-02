@@ -13,11 +13,15 @@ import type { HabitDTO } from '@/application/dtos/HabitDTO';
 
 export class HabitMapper {
   static toDTO(habit: Habit): HabitDTO {
-    return {
+    const dto: HabitDTO = {
       id: habit.id.value,
+      userId: habit.userId,
       name: habit.name,
       description: habit.description,
-      frequency: habit.frequency,
+      frequencyType: habit.frequency.type,
+      frequencyTarget: habit.frequency.target,
+      color: habit.color,
+      icon: habit.icon,
       streak: {
         current: habit.streak.current,
         longest: habit.streak.longest,
@@ -26,6 +30,16 @@ export class HabitMapper {
       createdAt: habit.createdAt.toISOString(),
       updatedAt: habit.updatedAt.toISOString(),
     };
+
+    if (habit.reminderTime !== undefined) {
+      dto.reminderTime = habit.reminderTime;
+    }
+
+    if (habit.archivedAt !== undefined) {
+      dto.archivedAt = habit.archivedAt.toISOString();
+    }
+
+    return dto;
   }
 
   static toDTOList(habits: Habit[]): HabitDTO[] {

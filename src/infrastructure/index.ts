@@ -9,6 +9,7 @@ export { InMemoryHabitRepository } from '@/infrastructure/repositories/InMemoryH
 export { UuidGenerator } from '@/infrastructure/id/UuidGenerator';
 
 export {
+  makeArchiveHabitUseCase,
   makeCompleteHabitUseCase,
   makeCreateHabitUseCase,
   makeDeleteHabitUseCase,

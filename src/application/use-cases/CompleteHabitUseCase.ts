@@ -4,16 +4,16 @@
  * CompleteHabitUseCase marks a Habit as completed on a given date,
  * recalculates the streak via the domain service, and persists the result.
  *
- * Imports: domain (HabitId, StreakCalculatorService, repository interface),
- *          application (DTO, mapper, exceptions).
+ * Imports: domain (HabitId, HabitNotFoundException, StreakCalculatorService,
+ *          repository interface), application (DTO, mapper).
  */
 
 import { HabitId } from '@/domain/value-objects/HabitId';
+import { HabitNotFoundException } from '@/domain/exceptions/HabitNotFoundException';
 import { StreakCalculatorService } from '@/domain/services/StreakCalculatorService';
 import type { IHabitRepository } from '@/domain/repositories/IHabitRepository';
 
 import type { CompleteHabitInputDTO, HabitDTO } from '@/application/dtos/HabitDTO';
-import { NotFoundException } from '@/application/exceptions/ApplicationException';
 import { HabitMapper } from '@/application/mappers/HabitMapper';
 
 export class CompleteHabitUseCase {
@@ -23,10 +23,10 @@ export class CompleteHabitUseCase {
 
   async execute(dto: CompleteHabitInputDTO): Promise<HabitDTO> {
     const habitId = HabitId.of(dto.id);
-    const habit = await this.habitRepository.findById(habitId);
+    const habit = await this.habitRepository.findById(habitId, dto.userId);
 
     if (!habit) {
-      throw new NotFoundException('Habit', dto.id);
+      throw new HabitNotFoundException(dto.id, dto.userId);
     }
 
     const completionDate = dto.date ? new Date(dto.date) : new Date();
