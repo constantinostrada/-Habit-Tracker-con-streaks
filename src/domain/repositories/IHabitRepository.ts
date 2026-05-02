@@ -16,13 +16,40 @@ import type { Habit } from '@/domain/entities/Habit';
 import type { HabitId } from '@/domain/value-objects/HabitId';
 
 export interface IHabitRepository {
-  /** Persist a new or existing Habit aggregate. */
+  /**
+   * Find a Habit by its identity, scoped to the owning user.
+   * Returns null when no match is found.
+   *
+   * Pass userId to enforce user-scoped access (recommended for all
+   * user-facing use cases). Omit userId only for internal/system operations.
+   */
+  findById(id: HabitId, userId?: string): Promise<Habit | null>;
+
+  /**
+   * Return all Habits belonging to the given user.
+   * When includeArchived is false (default), archived habits are omitted.
+   */
+  findAllByUser(userId: string, includeArchived?: boolean): Promise<Habit[]>;
+
+  /** Persist a new Habit aggregate. */
+  create(habit: Habit): Promise<void>;
+
+  /** Persist changes to an existing Habit aggregate (full replace). */
+  update(habit: Habit): Promise<void>;
+
+  /**
+   * Persist the archived state of a Habit aggregate.
+   * The Habit entity must already have archive() called before passing it here.
+   */
+  archive(habit: Habit): Promise<void>;
+
+  /**
+   * Persist a new or existing Habit aggregate (upsert).
+   * Used internally by streak-calculation flows that update a pre-fetched habit.
+   */
   save(habit: Habit): Promise<void>;
 
-  /** Find a single Habit by its identity. Returns null when not found. */
-  findById(id: HabitId): Promise<Habit | null>;
-
-  /** Return all Habits in the store. */
+  /** Return all Habits in the store regardless of user. Internal use only. */
   findAll(): Promise<Habit[]>;
 
   /** Remove a Habit from the store. Resolves silently if not found. */

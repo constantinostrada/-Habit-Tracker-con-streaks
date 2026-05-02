@@ -16,6 +16,7 @@
 import { InMemoryHabitRepository } from '@/infrastructure/repositories/InMemoryHabitRepository';
 import { UuidGenerator } from '@/infrastructure/id/UuidGenerator';
 
+import { ArchiveHabitUseCase } from '@/application/use-cases/ArchiveHabitUseCase';
 import { CompleteHabitUseCase } from '@/application/use-cases/CompleteHabitUseCase';
 import { CreateHabitUseCase } from '@/application/use-cases/CreateHabitUseCase';
 import { DeleteHabitUseCase } from '@/application/use-cases/DeleteHabitUseCase';
@@ -53,4 +54,8 @@ export function makeUpdateHabitUseCase(): UpdateHabitUseCase {
 
 export function makeDeleteHabitUseCase(): DeleteHabitUseCase {
   return new DeleteHabitUseCase(habitRepository);
+}
+
+export function makeArchiveHabitUseCase(): ArchiveHabitUseCase {
+  return new ArchiveHabitUseCase(habitRepository);
 }

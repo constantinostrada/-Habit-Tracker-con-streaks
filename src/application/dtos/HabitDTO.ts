@@ -8,11 +8,19 @@
  * Imports: nothing (primitive types only).
  */
 
+// ─── Output ───────────────────────────────────────────────────────────────────
+
 export interface HabitDTO {
   id: string;
+  userId: string;
   name: string;
   description: string;
-  frequency: 'daily' | 'weekly';
+  frequencyType: 'daily' | 'weekly_count' | 'specific_days';
+  frequencyTarget: number | number[];
+  color: string;
+  icon: string;
+  reminderTime?: string;    // "HH:MM" 24-hour, e.g. "07:30"
+  archivedAt?: string;      // ISO 8601, present only when archived
   streak: {
     current: number;
     longest: number;
@@ -22,28 +30,54 @@ export interface HabitDTO {
   updatedAt: string;        // ISO 8601
 }
 
+// ─── Input ────────────────────────────────────────────────────────────────────
+
 export interface CreateHabitInputDTO {
+  userId: string;
   name: string;
   description?: string;
-  frequency?: 'daily' | 'weekly';
+  frequencyType?: 'daily' | 'weekly_count' | 'specific_days';
+  frequencyTarget?: number | number[];
+  color?: string;
+  icon?: string;
+  reminderTime?: string;
 }
 
 export interface UpdateHabitInputDTO {
   id: string;
+  userId: string;
   name?: string;
   description?: string;
+  frequencyType?: 'daily' | 'weekly_count' | 'specific_days';
+  frequencyTarget?: number | number[];
+  color?: string;
+  icon?: string;
+  reminderTime?: string | null; // null explicitly clears the reminder
+}
+
+export interface ArchiveHabitInputDTO {
+  id: string;
+  userId: string;
 }
 
 export interface CompleteHabitInputDTO {
   id: string;
+  userId: string;
   /** ISO 8601 date string, defaults to today if omitted. */
   date?: string;
 }
 
 export interface DeleteHabitInputDTO {
   id: string;
+  userId: string;
 }
 
 export interface GetHabitInputDTO {
   id: string;
+  userId: string;
+}
+
+export interface ListHabitsInputDTO {
+  userId: string;
+  includeArchived?: boolean;
 }
