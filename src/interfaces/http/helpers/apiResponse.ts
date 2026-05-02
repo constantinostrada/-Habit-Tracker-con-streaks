@@ -9,7 +9,11 @@
 
 import { NextResponse } from 'next/server';
 
-import { NotFoundException } from '@/application/exceptions/ApplicationException';
+import {
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@/application/exceptions/ApplicationException';
 import { DomainException } from '@/domain/exceptions/DomainException';
 
 export function ok<T>(data: T, status = 200): NextResponse {
@@ -29,6 +33,20 @@ export function handleError(error: unknown): NextResponse {
     return NextResponse.json(
       { success: false, error: error.message },
       { status: 404 },
+    );
+  }
+
+  if (error instanceof ForbiddenException) {
+    return NextResponse.json(
+      { success: false, error: error.message },
+      { status: 403 },
+    );
+  }
+
+  if (error instanceof ConflictException) {
+    return NextResponse.json(
+      { success: false, error: error.message },
+      { status: 409 },
     );
   }
 
