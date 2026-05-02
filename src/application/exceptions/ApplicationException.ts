@@ -22,3 +22,19 @@ export class NotFoundException extends ApplicationException {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }
+
+export class ForbiddenException extends ApplicationException {
+  constructor(message = 'You are not allowed to perform this action.') {
+    super(message);
+    this.name = 'ForbiddenException';
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}
+
+export class ConflictException extends ApplicationException {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ConflictException';
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}
